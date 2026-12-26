@@ -83,7 +83,7 @@ test("in a folder of a bigger website, it leaves only that folder alone", async 
   let rules: { excludeMatches: string[] }[] = [];
   Object.assign(globalThis, { chrome: { scripting: { getRegisteredContentScripts: async () => [], registerContentScripts: async (x: typeof rules) => { rules = x; } }, tabs: { query: async () => [] } } });
   await apply(tidy(), NOTHING);
-  const skipped = (url: string) => rules[0].excludeMatches.some((m) => new RegExp(`^${m.split("*").map((x) => x.replace(/[.?+/]/g, "\\$&")).join(".*")}$`).test(url));
+  const skipped = (url: string) => rules[0].excludeMatches.some((m) => new RegExp(`^${m.split("*").map((x) => x.replace(/[\\.?+/]/g, "\\$&")).join(".*")}$`).test(url));
   const PAGES = { "supercase/": true, "supercase": true, "supercase/index.html": true, "supercase/?x=1": true, "supercase?x=1": true, "": false, "supercase-blog/": false, "supercase2/": false, "blog/supercase/": false };
   for (const [page, home] of Object.entries(PAGES)) for (const x of ["http", "https"]) expect.soft([page, isHome(`${x}://my-site.example/${page}`), skipped(`${x}://my-site.example/${page}`)]).toEqual([page, home, home]);
   for (const url of ["ftp://my-site.example/supercase/", "https://other.example/supercase/"]) expect.soft([url, isHome(url), skipped(url)]).toEqual([url, false, false]);

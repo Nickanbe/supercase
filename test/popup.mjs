@@ -21,7 +21,8 @@ export async function openPopup(worker, profile) {
     const m = JSON.parse(data);
     if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
     if (m.method === "Log.entryAdded" && m.params.entry.level === "error") errors.push(m.params.entry.text);
-    waiting.get(m.id)?.(m); waiting.delete(m.id);
+    const answer = waiting.get(m.id); waiting.delete(m.id);
+    if (typeof answer === "function") answer(m);
   };
   // It closes by itself when you go to another tab.
   const gone = { error: { message: "the popup is closed" } };

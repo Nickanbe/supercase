@@ -331,7 +331,7 @@ async function questions(name, type) {
     const { moved } = window; window.moved = 0;
     return { moved, shown: [...document.querySelectorAll("details")].map((d) => { const x = d.lastElementChild, seen = x.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true }) && x.getBoundingClientRect().height > 20; return seen === d.open && (d.open || d.getBoundingClientRect().height < 50) ? Number(d.open) : "?"; }).join("") };
   });
-  const loose = await p.evaluate(() => { const w = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT), out = []; for (let n; (n = w.nextNode()); ) if (n.data.trim() && !n.parentElement.closest("header, button, label, details, [popover], textarea")) out.push(n.data.trim()); return out; });
+  const loose = await p.evaluate(() => { const w = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT), out = []; for (let n; (n = w.nextNode()); ) if (n.data.trim() && !n.parentElement.closest("header, button, .pills a, label, details, [popover], textarea")) out.push(n.data.trim()); return out; });
   check(!loose.length && (await all.count()) === 5 && (await state()).shown === "00000", `${name}: five questions, all closed, and no other text around the buttons${loose.length ? `, except “${loose.join("” “")}”` : ""}`);
   const seen = []; let moved = 0;
   for (let i = 0; i < 5; i++) { await all.nth(i).click(); const s = await state(); seen.push(s.shown); moved += s.moved > 0; }
@@ -418,6 +418,8 @@ async function sizes(name, type) {
         if (width > 900) document.querySelectorAll("[id^=on-]").forEach((x, i) => { const r = x.getBoundingClientRect(); if (Math.abs(r.y + r.height / 2 - (t.y + (i + 0.5) * high)) > 1 || r.x < t.right) say(`${x.id} is not next to line ${i + 1}`); });
         const box = (q) => document.querySelector(q).getBoundingClientRect();
         if (width > 900 && box(".pills").bottom > innerHeight) say("the download buttons are out of view");
+        const code = document.querySelector(".pills a"), main = box(".pills .main");
+        if (code?.href !== "https://github.com/Nickanbe/supercase" || box(".pills a").height !== main.height || (width > 900 && box(".pills a").y !== main.y)) say("the way to the code is not a button like the others");
         if (width > 900 && Math.max(t.top - box("header").bottom, box(".under").top - t.bottom) > high) say("there is a hole above or below the example");
         for (const x of document.querySelectorAll("summary")) if (x.getBoundingClientRect().height > 50 || x.scrollWidth > x.clientWidth) say(`“${x.textContent}” wraps`);
         for (const x of document.querySelectorAll("body, body *")) { const s = getComputedStyle(x); if (["Top", "Right", "Bottom", "Left"].some((e) => parseFloat(s[`border${e}Width`]) > 0 && s[`border${e}Style`] !== "none")) say(`<${x.localName}> has a border`); }
@@ -500,7 +502,7 @@ async function website() {
     r.setHeader("content-type", "text/html");
     if (q.url.startsWith("/strict")) r.setHeader("content-security-policy", "default-src 'none'; font-src 'self'; style-src 'unsafe-inline'");
     const [path, inside] = q.url.split("?");
-    r.end(`${path === "/frame" ? "<!doctype html>" : BODY}${inside ? `<iframe src="${decodeURIComponent(inside)}"></iframe>` : ""}`);
+    r.end(`${path === "/frame" ? "<!doctype html>" : BODY}${inside ? `<iframe src="${decodeURIComponent(inside).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}"></iframe>` : ""}`);
   });
   await new Promise((done) => server.listen(0, done));
   const { port } = server.address();
@@ -799,7 +801,7 @@ async function ahead() {
     // Leave the extension alone until it has started. Whoever talks to it in its first moments knocks it over.
     await fetch(`http://127.0.0.1:${port}/json/new?http://127.0.0.1:${server.address().port}/ready`, { method: "PUT" }); await until(() => told.includes("hidden")); told.length = 0;
     const worker = await until(async () => (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "service_worker" && t.url.includes(ID)));
-    const ws = new WebSocket(worker.webSocketDebuggerUrl), waiting = new Map(); await new Promise((done) => { ws.onopen = done; }); ws.onmessage = ({ data }) => { const m = JSON.parse(data); waiting.get(m.id)?.(m.result); };
+    const ws = new WebSocket(worker.webSocketDebuggerUrl), waiting = new Map(); await new Promise((done) => { ws.onopen = done; }); ws.onmessage = ({ data }) => { const m = JSON.parse(data), answer = waiting.get(m.id); if (typeof answer === "function") answer(m.result); };
     const run = (f, ...args) => new Promise((done, no) => { setTimeout(() => no(new Error("ahead: the extension doesn't answer")), 20_000); waiting.set(waiting.size + 1, done); ws.send(JSON.stringify({ id: waiting.size, method: "Runtime.evaluate", params: { expression: `(${f})(...${JSON.stringify(args)})`, awaitPromise: true } })); });
     const set = (...off) => run((state) => chrome.storage.local.set({ state }), { key, ...USUAL, off: ["code", ...off], sites: [] });
     await set("secrets"); await wait(500); await run((url) => { chrome.tabs.create({ url }); }, `http://127.0.0.1:${server.address().port}/list`);
