@@ -138,9 +138,9 @@ export async function arrive({ origins }) {
 export async function paint({ tabId, frameId, parentFrameId, documentId, url }) {
   const now = await read();
   if (!Object.keys(now.color).length) return;
-  // A website that is switched off could read your colors in a frame without an address.
-  const sheet = palette(frameId && !siteOf(url) ? (await framesOf(tabId)).url({ url, parentFrameId }) : url, now);
-  if (sheet && (await mayOn(url))) put({ tabId, documentIds: [documentId] }, sheet);
+  // A website could read your colors in a frame without an address, so such a frame goes by the page around it.
+  const at = frameId && !siteOf(url) ? (await framesOf(tabId)).url({ url, parentFrameId }) : url, sheet = palette(at, now);
+  if (sheet && (await mayOn(at))) put({ tabId, documentIds: [documentId] }, sheet);
 }
 
 /** The same after a yes to only some websites, for whatever is in the tab by now. It may have them already, and once is enough. */

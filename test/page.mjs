@@ -474,6 +474,12 @@ const dots = (p, png) => p.evaluate(async (png) => {
   return n;
 }, png.toString("base64"));
 
+/** Any website can put the extension's font in a frame without an address, and look which color it gets there. */
+async function peek(p, font) {
+  await p.evaluate(async (font) => { const f = Object.assign(document.createElement("iframe"), { id: "spy", srcdoc: `<style>@font-face { font-family: "Supercase Everywhere"; src: url(${font}) } p { font: 40px "Supercase Everywhere"; font-palette: --supercase-colors }</style><p>delve delve</p>`, style: "position:fixed;inset:0;width:300px;height:120px;background:#fff" }); document.body.append(f); await new Promise((done) => { f.onload = done; }); await f.contentDocument.fonts.load('40px "Supercase Everywhere"', "delve"); }, font);
+  await new Promise((done) => setTimeout(done, 500)); return dots(p, await p.locator("#spy").screenshot());
+}
+
 /** An extension the way the page makes it when you change nothing. `hash` is what it says after the # in the address bar. */
 const made = {};
 const madeWith = (hash = "") => (made[hash] ??= (async () => {
@@ -754,12 +760,9 @@ async function frames() {
   await set(HIDDEN); await see("and all of it on again", ...them("hidden", "hidden")); await odd.close();
   said("a website in a window without an address goes by its own switch");
 
-  // Any website can put the extension's font in a frame without an address, and look which color it gets there.
   const font = `chrome-extension://${ID}/fonts/${readdirSync(`${dir}/fonts`).find((f) => f.startsWith("sans"))}`, spy = async (...sites) => {
     await w.evaluate((state) => chrome.storage.local.set({ state }), { key, ...USUAL, color: { slop: "#2b87ff" }, off: ["code"], sites }); await wait(300);
-    const s = await c.newPage(); await s.goto(`${shop}page`);
-    await s.evaluate(async (font) => { const f = Object.assign(document.createElement("iframe"), { id: "spy", srcdoc: `<style>@font-face { font-family: "Supercase Everywhere"; src: url(${font}) } p { font: 40px "Supercase Everywhere"; font-palette: --supercase-colors }</style><p>delve delve</p>`, style: "position:fixed;inset:0;width:300px;height:120px;background:#fff" }); document.body.append(f); await new Promise((done) => { f.onload = done; }); await f.contentDocument.fonts.load('40px "Supercase Everywhere"', "delve"); }, font); await wait(500);
-    const n = await dots(s, await s.locator("#spy").screenshot()); await s.close(); return n;
+    const s = await c.newPage(); await s.goto(`${shop}page`); const n = await peek(s, font); await s.close(); return n;
   };
   const on = await spy(), off = await spy("shop.localhost");
   check(on.blue > 5 && !on.red && off.red > 5 && !off.blue, `frames: a website that is switched off can't find out your colors in a frame without an address: ${JSON.stringify([on, off])}`);
@@ -908,6 +911,10 @@ async function store() {
   // A yes to every website comes with one more thing, and this one has that from the start: only a person can say yes to it.
   const more = `${process.cwd()}/${OUT}/store-more`; cpSync(dir, more, { recursive: true }); writeFileSync(`${more}/manifest.json`, JSON.stringify({ ...m, permissions: [...m.permissions, "webNavigation"], optional_permissions: undefined }));
   ({ c, w, left, p, q, opened, yes, menu } = await start(more)); const hi = opened[0], everywhere = async () => [await settles(p, "hidden"), await settles(p.frames()[1], "hidden"), await settles(left, "hidden"), await settles(q, "hidden")].join();
+  // Until the yes, it is as if you took one back: it hears that a page opened, but may not work anywhere. The click on the icon opens this page to it.
+  await w.evaluate((state) => chrome.storage.local.set({ state }), { key, ...USUAL, color: { slop: "#2b87ff" }, off: ["code"], sites: [] }); pop = await menu(q); await pop.close();
+  const nosy = await peek(q, `chrome-extension://${new URL(w.url()).host}/fonts/${readdirSync(`${more}/fonts`).find((f) => f.startsWith("sans"))}`); await q.reload(); await w.evaluate(() => chrome.storage.local.clear());
+  check(nosy.red > 5 && !nosy.blue, `store: a website without a yes can't find out your colors, not even after a click on the icon there: ${JSON.stringify(nosy)}`);
   await yes("*://one.localhost/*", "<all_urls>"); pop = await menu(p); await pop.click("#site button"); const some = [await settles(p, "hidden"), await shows(p.frames()[1])].join(); await pop.close();
   await hi.bringToFront(); await hi.locator("#site button").click(); const everything = await everywhere(), says = await hi.locator("#site").innerText(); pop = await menu(q); const names = await pop.switches(); await pop.close();
   check(some === "hidden,away" && everything === "hidden,hidden,hidden,hidden" && says === "It’s on. Go to any website." && names[0] === "This website: on", `store: after a yes to every website, every open page changes, and so do the frames in them: ${some} | ${everything} | ${says}`);
