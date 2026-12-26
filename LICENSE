@@ -20,5 +20,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The fonts in public/base and tools/geist, and every font built with this
+The fonts in src/base and tools/geist, and every font built with this
 software, are under the SIL Open Font License instead. See public/OFL.txt.
