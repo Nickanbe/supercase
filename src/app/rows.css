@@ -1,0 +1,47 @@
+/* What the page and the extension's menu have in common: the colors, one row for each part with a switch in it, its looks and colors, and the
+   choice between two kinds of letters. Sizes, springs and shadows are after Arc, https://uiarc.dev */
+:root {
+  color-scheme: light dark;
+  --back: light-dark(#f6f6f6, #000); --ink: light-dark(#000, #fff); --quiet: light-dark(#686868, #929292); --sunk: light-dark(#eaeaea, #161616);
+  --off: light-dark(#d9d9d9, #2e2e2e); --float: light-dark(#fff, #161616); --picked: light-dark(#f0f0f0, #262626); --enter: cubic-bezier(0.16, 1, 0.3, 1); --spring: linear(0, 0.0213, 0.0739, 0.1443, 0.2235, 0.305, 0.3849, 0.4606, 0.5305, 0.594, 0.6508, 0.7011, 0.7452, 0.7836, 0.8168, 0.8454, 0.8699, 0.8907, 0.9084, 0.9234, 0.9361, 0.9467, 0.9557, 0.9632, 0.9694, 0.9747, 0.979, 0.9826, 0.9857, 0.9882, 0.9902, 0.992, 0.9934, 0.9946, 0.9955, 0.9963, 1);
+}
+.what { color: var(--quiet); white-space: nowrap; transition: color 0.18s; }
+.part:has(> :checked) > .what { color: var(--ink); }
+
+/* A switch wears the color of what it does. Without a color it is black on white, or white on black, and then the knob has to turn around too. */
+[role="switch"] { --on: var(--ink); --knob: var(--back); appearance: none; flex: none; position: relative; width: 42px; height: 24px; margin: 0; border-radius: 12px; background: var(--off); cursor: pointer; transition: background 0.18s; }
+.tinted > [role="switch"] { --on: var(--tint); --knob: #fff; }
+[role="switch"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 9px; background: light-dark(#fff, #f2f2f2); box-shadow: 0 1px 2px rgb(0 0 0 / 0.16), 0 2px 6px rgb(0 0 0 / 0.08); transition: translate 0.24s var(--spring), width 0.16s var(--spring), background 0.18s; }
+[role="switch"]:checked { background: var(--on); }
+[role="switch"]:checked::after { translate: 18px; background: var(--knob); }
+/* The knob gives a little under your finger, and its far side stays where it is. */
+label:active > [role="switch"]::after, [role="switch"]:active::after, .part:has(> .what:active) > [role="switch"]::after { width: 23px; }
+label:active > [role="switch"]:checked::after, [role="switch"]:active:checked::after, .part:has(> .what:active) > [role="switch"]:checked::after { translate: 13px; }
+
+/* Opens the looks and colors of a part. */
+.now { justify-self: end; display: grid; place-items: center; min-width: 30px; height: 30px; margin-left: 12px; padding: 0; background: none; box-shadow: none; color: var(--quiet); font-size: 14px; transition: opacity 0.14s, background 0.14s, scale 0.24s var(--spring); }
+.now:hover, .now[aria-expanded="true"] { background: var(--sunk); color: var(--ink); }
+.now:not(.words)::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; rotate: 45deg; }
+
+.opts { position: fixed; inset: auto; max-height: calc(100dvh - 24px); padding: 8px; overflow: auto; border: 0; border-radius: 22px; background: var(--float); color: var(--ink); box-shadow: 0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.07)), 0 2px 6px -2px rgb(0 0 0 / 0.08), 0 24px 48px -12px light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.8)); opacity: 0; translate: 0 var(--from, -5px); scale: 0.97; transition: opacity 0.14s var(--enter), translate 0.18s var(--enter), scale 0.18s var(--enter), display 0.18s allow-discrete, overlay 0.18s allow-discrete; }
+.opts:popover-open { display: grid; gap: 2px; opacity: 1; translate: 0; scale: 1; view-transition-name: looks; }
+@starting-style { .opts:popover-open { opacity: 0; translate: 0 var(--from, -5px); scale: 0.97; } }
+.looks { display: grid; gap: 2px; }
+.look { display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 42px; padding: 0 14px; border-radius: 14px; background: none; box-shadow: none; }
+.look:hover, .look[aria-pressed="true"] { background: var(--picked); }
+.look > :first-child { min-width: 0; margin: 0 -6px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; line-height: 40px; }
+.look > :last-child { flex: none; color: var(--quiet); font-size: 13px; }
+.look[aria-pressed="true"] > :last-child { color: var(--ink); }
+.dots:not([hidden]) { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px; }
+.dots > * { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; cursor: pointer; }
+.dots > [aria-pressed="true"], .dots > [data-on] { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Sans or Mono. */
+.pick { position: relative; justify-self: start; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 20px; background: var(--sunk); }
+.pick::before { content: ""; position: absolute; inset: 3px 50% 3px 3px; border-radius: 17px; background: light-dark(#fff, #313131); box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.1), transparent), 0 3px 8px -2px light-dark(rgb(0 0 0 / 0.12), transparent); transition: translate 0.24s var(--spring); }
+.pick:has([data-kind="mono"][aria-pressed="true"])::before { translate: 100%; }
+.pick button { position: relative; height: 32px; padding: 0 19px; background: none; box-shadow: none; color: var(--quiet); font-size: 14px; }
+.pick button:hover, .pick button[aria-pressed="true"] { color: var(--ink); }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }

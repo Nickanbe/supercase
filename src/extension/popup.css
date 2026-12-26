@@ -1,0 +1,30 @@
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--back); }
+/* The letters on top. Then a line for this website and for each part, in the same order as on the page: a few words, the switch that changes them, its name, and an arrow to its looks. */
+body { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; width: 432px; padding: 16px 16px 12px 22px; color: var(--ink); font: 14.5px/1.4 Supercase, ui-sans-serif, system-ui, sans-serif; font-palette: --supercase-colors; user-select: none; }
+button { border: 0; border-radius: 22px; font: inherit; cursor: pointer; transition: background 0.14s, color 0.14s, scale 0.24s var(--spring); }
+button:active { scale: 0.97; }
+.pick { grid-column: 1 / -1; justify-self: center; transition: opacity 0.2s; }
+.pick button { padding: 0 26px; }
+#site, #parts, .row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.part { grid-column: 1 / 4; display: grid; grid-template-columns: subgrid; align-items: center; height: 42px; cursor: pointer; }
+.part > [role="switch"] { margin: 0 14px; }
+#site .part { height: 58px; }
+#site p { grid-column: 1 / -1; padding: 18px 0 16px; color: var(--quiet); text-align: center; }
+#parts { transition: opacity 0.2s; }
+.opts { width: 288px; }
+/* The plain words and the finished ones lie on top of each other, and the switch fades from one to the other. */
+.eg { display: grid; justify-items: end; white-space: nowrap; }
+/* A blur is a little wider than its word, and needs the room at both ends. */
+.eg > * { grid-area: 1 / 1; max-width: calc(100% + 12px); margin: 0 -6px; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; transition: opacity 0.2s; }
+.mono #parts :is(.eg, .look > :first-child) { font-family: "Supercase Mono", ui-monospace, monospace; }
+.raw { color: var(--quiet); }
+#site .eg { font-size: 16px; }
+.part:has(> :checked) .raw, .part:not(:has(> :checked)) .done { opacity: 0; }
+/* Switched off for this website: every line shows the plain words, because that is what this page gets. */
+.away :is(#parts, .pick) { opacity: 0.45; }
+.away #parts .raw { opacity: 1; }
+.away #parts .done { opacity: 0; }
+#said { grid-column: 1 / -1; color: var(--quiet); text-align: center; }
+#said:not(:empty) { padding: 6px 0; }
+body:not(.ready) *, body:not(.ready) ::after, body:not(.ready) ::before { transition: none !important; }

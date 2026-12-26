@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" id="supercase">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Supercase: every reactive font, in one</title>
+    <meta name="description" content="Pick what your font does: blur cuss words and private details, underline AI slop, fix typos, flag dangerous commands. Then download one font that does it all." />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:title" content="Supercase: every reactive font, in one" />
+    <meta property="og:description" content="Blur cuss words and private details, underline AI slop, fix typos, flag dangerous commands. One font does it all, without a script." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/app/style.css" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Supercase</h1>
+        <p>All the reactive fonts, in one. <span>Type over the text to try it.</span></p>
+        <button type="button" id="theme"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="sun"><circle cx="10" cy="10" r="3.6" /><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" /></g><path class="moon" d="M16.6 11.9A7 7 0 0 1 8.1 3.4a7 7 0 1 0 8.5 8.5Z" /></svg></button>
+      </header>
+      <section class="stage" aria-label="Try it">
+        <textarea id="text" aria-label="Type anything" readonly spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <div id="parts" role="group" aria-label="What your font does"></div>
+      </section>
+      <section class="under" aria-label="How it shows">
+        <button type="button" id="peek" aria-pressed="false">Show what’s really typed</button>
+        <div class="pick" role="group" aria-label="Letter style"><button type="button" data-kind="sans">Sans</button><button type="button" data-kind="mono">Mono</button></div>
+      </section>
+      <section class="get" aria-label="Get your font">
+        <div class="pills">
+          <button type="button" class="main" data-get="ttf">Download font</button>
+          <button type="button" data-get="woff2">Web font</button>
+          <button type="button" data-get="extension">Chrome extension</button>
+        </div>
+        <p id="said" role="status"></p>
+      </section>
+      <section class="ask" aria-label="Questions">
+        <details name="ask">
+          <summary>How does it work?</summary>
+          <div><p>It’s just a font. The rules are inside the file, so no script reads your text. This page makes the file right in your browser, and nothing you type is sent anywhere.</p></div>
+        </details>
+        <details name="ask">
+          <summary>Does it keep my passwords safe?</summary>
+          <div><p>Only from people glancing at your screen. It changes what you see, not what is there, so copying gives back the original text. It also reads one line at a time, so a password or key can show where a line wraps.</p></div>
+        </details>
+        <details name="ask" id="with-font">
+          <summary>How do I install the font?</summary>
+          <div><p>Open the file to install it, then pick it in an app that lets you choose a font. For Cursor, download the Mono one and put “Supercase Mono,” at the very front of “Editor: Font Family”. It won’t work in terminals, Slack or Google Docs. If you installed an older one, remove that first.</p>
+          <p>The web font is for your own website. It works with @font-face, like any other.</p></div>
+        </details>
+        <details name="ask" id="with-extension">
+          <summary>How do I install the Chrome extension?</summary>
+          <div><ol>
+            <li>Unzip the file and keep the folder.</li>
+            <li>Open your browser’s extensions page (chrome://extensions) and turn on Developer mode.</li>
+            <li>Click “Load unpacked” and pick the whole folder, not a file inside it.</li>
+            <li>Click its icon in the toolbar to pick what it does and how that looks.</li>
+          </ol>
+          <p>It puts this font on every website, and websites can tell that you use it. For words of your own, add them here, then download it again and load the new folder. It replaces the one you have, and the websites you switched off stay off.</p></div>
+        </details>
+        <details name="ask">
+          <summary>Whose ideas are these?</summary>
+          <div><p id="thanks"></p></div>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>

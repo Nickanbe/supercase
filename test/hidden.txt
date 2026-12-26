@@ -1,0 +1,399 @@
+Everything between ‹ and › must be hidden, and nothing else. A line without them must stay readable.
+These are real layouts from config files, code, chats and web addresses, and everything the security audits found.
+test/parts.test.ts checks which shapes the font picks. test/page.mjs checks in real browsers that the picture gives nothing away.
+
+# secrets
+password: ‹my,secret123›
+password: ‹Tr0ub4d(ur!9xZ)›
+password: ‹p[ss]w{rd};123›
+password: ‹(ur!9xZ)›
+password: ‹[abc123xyz›
+DATABASE_URL=‹postgres://user:my(pass)@db.internal:5432/prod›
+postgres://user:‹my(pass)@localhost:5432/prod›
+https://nick:‹hunter2222@example.com/x›
+redis://:‹hunterhunter@localhost:6379›
+mongodb+srv://nick:‹hunterhunter@cluster0.mongodb.net›
+https://x.com/?token=‹abcdefgh&a=1›
+Bearer ‹v4.local.abcdef1234567890abcdef›
+Bearer ‹12345.secret_token_abcdef›
+sk-ant-‹api03-abcd.efgh1234567890›
+Authorization: Bearer ‹abc123def›
+Authorization: Basic ‹bmljazpodW50ZXI=›
+"Authorization": "Bearer ‹abc123def›"
+Authorization: ApiKey ‹abc123def›
+x-api-key: ‹abcdefgh›
+passcode: ‹1234›
+pwd=‹abc12›
+password:  ‹hunter2222›
+password =‹hunter2222›
+password= ‹hunter2222›
+password : ‹hunter2222›
+password      = ‹hunter2222›
+password := "‹hunter2222›"
+password: ‹sk-abc123›
+password: "‹correct horse battery staple›"
+password: ‹must-have-22›
+password: ‹default!2024›
+password: ‹héllo2222›
+password: ‹ab±cd2222›
+password:‹hunterhunter›
+passphrase: ‹correct horse battery staple›
+Seed phrase: ‹abandon ability able about above absent›
+mnemonic: "‹abandon ability able›"
+password1: ‹hunter2222›
+API_KEY_2=‹abcdefgh›
+DB_PASSWORD_PROD=‹hunterhunter›
+DB_PASSWORD_PROD = "‹hunterhunter›"
+SECRET_KEY_BASE=‹abcdefgh›
+APP_KEY=‹base64:abcdefgh›
+PGPASSWORD=‹hunter2222›
+DB_PASS=‹hunter2222›
+aws_secret_access_key = ‹abcdefgh/ijkl›
+secret_key = "‹hunter2222›"
+dbPassword: "‹hunter2222›"
+const password: string = "‹hunter2222›"
+$password = '‹hunter2222›';
+'password' => '‹hunter2222›',
+config["password"] = "‹hunter2222›"
+define('DB_PASSWORD', '‹hunter2222›');
+os.getenv("DB_PASSWORD", "‹hunter2222›")
+process.env.DB_PASSWORD || "‹hunter2222›"
+if (password === "‹hunterhunter›")
+setPassword("‹hunterhunter›")
+{\"password\":\"‹hunterhunter\›"}
+<password>‹hunter2222</password>›
+CREATE USER nick WITH PASSWORD '‹hunter2222›'
+mysql --password ‹hunter2222› -u root
+| password | ‹hunter2222› |
+**Password:** ‹hunter2222›
+my password ‹(hunter2222)› ok
+my password's ‹hunter2222›
+I changed my password to ‹hunter2222›
+API key: ‹8f3a9c2b1d›
+token: ‹8f3a9c2b1d›
+pin = ‹1234›
+PIN - ‹1234›
+PIN code: ‹1234›
+2FA code: ‹482913›
+cvv: ‹123›
+seed phrase: ‹object ability able about above absent›
+seed phrase: ‹number ability able about above absent›
+seed phrase: ‹enter ability able about above absent›
+seed phrase: ‹field ability able about above absent›
+seed phrase: ‹text ability able about above absent›
+seed phrase: ‹please ability able about above absent›
+seed phrase: ‹choose ability able about above absent›
+seed phrase: ‹return ability able about above absent›
+seed phrase: ‹wrong ability able about above absent›
+recovery phrase: ‹object ability able about above absent›
+passphrase: ‹this is my secret horse battery staple›
+my passphrase is ‹correct horse battery staple›
+SEED_PHRASE_PROD=‹abandon ability able›
+passphrase: "‹it's a secret phrase›"
+{"passphrase": "‹it's a secret phrase›", "name": "Nick"}
+password: "‹o'connor123›"
+password: "‹a'bc12345›"
+password: '‹a"bc12345›'
+password: "‹abc\"!@#›"
+password: ‹user.pass123›
+password: ‹this.is.my.secret›
+password: ‹data.hunter2›
+password: ‹default(123)›
+password: ‹default.2024›
+password: ‹default;123›
+password: ‹default,123›
+password: ‹string.1234›
+password: ‹required.99›
+postgres://user:‹abcdefghijklmnopqrstuvwxyzabcdefghijklmno@localhost:5432/prod›
+redis://:‹abcdefghijklmnopqrstuvwxyzabcdefghijklmno@localhost:6379›
+postgres://user:‹a(b)abcdefghijklmnopqrstuvwxyzabcdefghijkl@db.internal:5432/prod›
+postgres://postgres.abcdefghijklmnopqrstuvwx:‹my(pass)@db.internal:6543/postgres›
+DB_PASS_PROD=‹hunter2222›
+JWT_SECRET_PROD=‹hunter2222›
+GH_TOKEN_PROD=‹hunter2222›
+password: ‹((abc123))›
+password: ‹([abc123])›
+password: ‹==abc123›
+passphrase: ‹this is a test›
+seed phrase: ‹will wind wonder wave›
+password: "‹let's go›"
+password: "‹ girls›"
+password: ‹abc›
+your OTP is ‹123 456›
+POSTGRES_PASSWORD=${POSTGRES_PASSWORD:‹-hunter2}›
+password: ‹${T4<nS›
+password: "‹!Qaz2wsx›"
+password="‹!Qaz2wsx›"
+password='‹.abc,def›'
+user="nick" password="‹!Qaz2wsx›"
+{"user":"nick","password":"‹!Qaz2wsx›"}
+mysql --user="root" --password="‹)abc123›"
+password: "‹""hunter2›"""
+password = "‹a`b`c›"
+password = '‹a`b`c›'
+password = `‹a'b"c›`
+don't set password='‹!abc123›' here
+DB_PASSWORD=‹=abc›
+DB_PASSWORD=‹>abc›
+Access Key: ‹pxjhemcw›
+API key: ‹abcdefgh›
+api key = ‹abcdefgh›
+password=‹required›
+DB_PASSWORD=‹public› psql
+password: basic ‹hunter2222›
+pass: ‹Summer!2026›
+secret: ‹!abc1234›
+password: ‹$46,n?%3e›
+password: ‹@0k?5fPW›
+access_token=‹$9ab.cdE› # note
+<password>‹hunter2222</password>› hello there
+<dbPassword>‹hunter2222</dbPassword>› hello there
+password: ‹(hunter)›
+password: ‹(hunter2,x)›
+passphrase: ‹wrong horse battery›
+my passphrase is ‹used horse battery›
+my password is ‹lost›
+createGateway({ apiKey: ‹token› }).run(id)
+Your code is ‹482913›
+Your code is: ‹482913›
+Your code: ‹482913›
+Your code is ‹482 913›
+Your code is ‹G-482913›
+the password, ‹K9$pWt2Lm!8,› is kept in a safe
+passwords, such as ‹River!2025,› are weak
+a password like ‹hunter2222› is
+my password is now ‹hunter2222› ok
+my password is set to ‹hunter2222› now
+the password was ‹hunter2222› before
+the password, which is ‹hunter2222,› works
+use a password (e.g., ‹hunter2222)›
+a PIN of ‹4821› or a pin such as ‹4821›
+The pin, ‹4821,› is new
+the PIN will be ‹4821›
+the password, ‹River@2025,› and the password, ‹River99!,› are
+the API key, ‹c1e7b2f9-4e92-40a1-9d8f-3f1b2e4a5e6c,› is
+API keys, such as ‹W7xZ2mP5kL8vT0bR4nYf,› are
+The password for the staging site is ‹hunter2222› ok
+The password for @nick/app is ‹hunter2222›
+the password for https://example.com/x is ‹hunter2222›
+The password for "Nick" is ‹hunter2222›
+the password to the wifi is ‹Rainbow@2025.›
+the password to open the 2nd door is ‹hunter2222›
+the PIN for the api key is ‹4821›
+the password for the site: ‹hunter2222›
+password for admin = ‹hunter2222›
+Your password has been changed to: ‹hunter2222›
+Your password has been reset to ‹hunter2222› today
+my password is still ‹hunter2222›
+Password (temporary): ‹hunter2222›
+Password (min. 8 characters): ‹hunter2222›
+Password (prod) = ‹hunter2222›
+PIN (last 4): ‹4821›
+Password 2: ‹hunterhunter›
+Password #1: ‹hunterhunter› and Password #2: ‹monkeymonkey›
+Seed phrase ‹(24› words): ‹army van defense carry jealous true›
+seed phrase: [ "‹army", "van", "defense", "carry" ]›
+{ "mnemonic": [ "‹army", "van", "defense" ], "name": "Nick" }›
+seed phrase: "‹army›", "‹van›", "‹defense›", "‹carry›"
+seed phrase: "‹army›","‹van›","‹defense›","‹carry›"
+seed phrase: [   "‹army",  "van" , "defense" ]›
+seed phrase: "‹army›",  "‹van›" , "‹defense›"  ,   "‹carry›"
+{"passphrase": "‹army›" ,  "name": "Nick"}
+{"passphrase": "‹army›", "name": "Nick", "id": 4}
+777777777777777777777777777777777777777777777777777777777777777Password: ‹clerks99›
+ORDERORDERORDERORDERORDERORDERORDERORDERORDERORDERORDERORDER123Password: ‹clerks99›
+Recovery phrase (keep this safe): ‹army van defense carry›
+seed phrase for my Ledger: ‹army van defense carry›
+sshpass -p ‹hunterhunter› ssh nick@localhost
+sshpass -p‹hunterhunter› ssh nick@localhost
+sshpass -p"‹hunter hunter›" ssh nick@localhost
+redis-cli -a "‹hunterhunter›" ping
+the api key used for authentication is: ‹Gt7mZ9QbXp4VnRw1kY7e›
+| PIN Number           | ‹4821›             |
+| **API Key**          | ‹write_dev_hK4Wp7xnLqZ9m› |
+curl -u nick:‹123456› https://example.com
+curl -u nick:‹12345abc› https://example.com
+curl -u nick:‹:abc› https://example.com
+curl --user admin:‹12345_MyPass!› https://example.com
+curl -u acme\nick:‹hunterhunter› https://example.com
+curl -u "nick:‹my pass word›" https://example.com
+curl -u "nick:‹ my pass›" https://example.com
+curl -u "nick:‹$12345678›" https://example.com
+curl -u "nick:‹$PASS123!›" https://example.com
+curl -u nick:'‹my pass word›' https://example.com
+https://user:‹1234567890›
+https://nick:‹@P1Q56@example.com/x›
+redis://:‹@@srTc@example.com:5432/x›
+secret: ‹sha256_mySecret99›
+token: ‹oauth2_MyToken99›
+pass: ‹base64_Secret123›
+secret: ‹64-bit-MySecret123›
+PIN: ‹2fa_998877›
+the password for prod is ‹s3_MySecret99›
+the password for prod is ‹s3!MySecret99›
+passwords: ‹pw*XH#QOg›
+password: "‹ violet sky›"
+password: "‹?hello world›"
+password: "‹, violet›"
+password: "‹!!!!›"
+passphrase: "‹ over the green hills and through the tall trees›"
+seed phrase: ‹about, above, absent, object›
+seed phrase: ‹about  above absent object›
+seed phrase: ‹return; able; empty›
+seed phrase: ‹12 words: abandon ability able›
+seed phrase: ‹1 word 2 world 3 wrong›
+"mnemonic": ["‹abandon", "ability", "able"]›
+your OTP is ‹123  456›
+CVV:  ‹123›
+password: ‹(optional)MySecret›
+password: ‹return;MySecret›
+password: ‹string[]MySecret›
+password: ‹&str!default›
+password: ‹${NAME}abc123›
+
+# secrets, nothing to hide
+password: ${DB_PASSWORD}
+password: "${DB_PASSWORD}"
+password: {{ password }}
+password: "{{password}}"
+password: ${{ secrets.DB_PASSWORD }}
+password=$(cat /run/secrets/db)
+password = $("#password").val()
+password: <%= ENV['DB_PASSWORD'] %>
+password: <password>
+password={password}
+input("Password: ").strip()
+input("Enter your password: ").strip()
+getpass("Password:").strip()
+<input placeholder="Password:" type="password">
+API key: see below
+Private key: the file
+password: required
+password: public or private
+Password::min(8)
+password=>password.length
+if (password==other) x
+token: x ? 1 : 0
+<password></password>
+<label>Password:</label>
+password: $1, name = $2
+password={0} user={1}
+<password></password><user>nick</user>
+lastToken = "}"
+apiKey: '...'
+const checkPassword = (text) => {
+verifyAccessToken: (token: string) => x
+Create an API key: https://example.com/keys?a=1
+authorization: 'Bearer ' + token
+{ authorization: 'Bearer <access_token_value>' }
+password: <your password here>
+type={hide ? 'password' : 'text'}
+const accessKey = (0, util_1.get)(x)
+Authorization: Bearer ${token}
+headers: { Authorization: `Bearer ${token}` }
+Authorization: Bearer <token>
+authorization: "Basic " + btoa(x)
+the passphrase is used to encrypt the key
+The passphrase is wrong.
+passphrase: required
+const token = (0, base64_1.base64Encode)(x)
+token = process.env.GITHUB_TOKEN_2
+<div accessKey="h" />
+error code is 4041
+port your code to Python3.12
+runs your code 1000 times
+your code is 200 lines long
+your code is 2x faster
+your code is thread-safe and well-tested
+your code: const x = 1;
+username, password, 2FA, passkeys
+password, please! Do it
+password, someone at example.com
+passwords, 2000 of them
+a password of 12 characters, a password of 8-16 characters
+the password must be 8 characters, must be 8+ characters
+the password must be 8-16 characters long
+the password for the site is wrong
+my password is still not working
+Your password has been set to expire in 90 days
+password (string): Password to use for the account
+password (str, optional): Defaults to None
+Password (required): 8-20 characters
+mnemonic (string): the mnemonic to use
+Seed phrase (optional): leave blank for a new one
+the recovery phrase for your wallet is stored in 1Password
+the PIN (see page 12) is optional
+the password for the site is stored in 1Password
+password for the 2024 conference
+the password manager is 1Password
+password hashing such as SHA-256 and argon2id
+a password like this one, a pin like that
+API keys for 3 projects, 100% safe
+the password, SHA-256, OAuth2 and MFA
+an access token, GPT-4 and Claude
+password, C#, R&D
+the password for the account. The number of users is 4000
+docker://node:2222 and password docs for node:2222
+foo.bar baz is 4000 and x:y z is 4000
+the secret of 2024 success, the token for 2024 is
+the security code of conduct 2024
+reset the password to continue. It is 4000 long
+| Password    | Description |
+| ENCRYPTION_KEY    | 64-char hex key, a 12-word phrase |
+a password of 16-character groups
+docker run -u 1000:1000 alpine
+docker run -u node -p 80:80 alpine
+curl -u nick:$PASSWORD https://example.com
+curl -u "$USER:$PASS" https://example.com
+curl -u $USER:$API_TOKEN https://example.com
+curl -u nick:<password> https://example.com
+http://localhost:3000/x and http://localhost:3000
+"?password=" + pw + "&x=" + y
+">Password:" + x
+prompt(" Password: ")
+input(f"Password: ").strip()
+passphrase: required. Ask Nick.
+mnemonic: string, path: string
+const mnemonic: string | null = null
+password: (optional)</label>
+Password: 8 or more
+the secret is sha256, sha512 or md5
+password: {}, token: []
+
+# private
+mail ‹nick@example.com› ok
+<‹nick+tag@example.com›>
+‹NICK@EXAMPLE.COM›,‹bob@example.co.uk›
+mailto:‹nick@my-company.example›?subject=hi
+"‹user@x.y.z.co.uk›"
+‹sean.o'brien@mail.example.technology›.
+call ‹(415) 555-0132› now
+‹415-555-0132› x123
+‹415 555 0132›, ‹415.555.0132›, ‹(415)555-0132›
+‹+1 (415) 555-0132›
+‹1-415-555-0132›
+tel:‹+14155550132›
+call ‹4155550132›.
+‹14155550132›
+‹+44 7911 123456›
+‹+33 6 12 34 56 78›
+card ‹4111 1111 1111 1111›, exp 12/27
+‹4111-1111-1111-1111›
+‹4111111111111111›
+‹3782 822463 10005›
+‹378282246310005›
+‹123-45-6789›, ‹123 45 6789›
+SSN: ‹123456789›
+my ssn is ‹123456789›
+ip ‹192.168.0.12›
+SSN:  ‹123456789›
+SSN #‹123456789›
+‹415-555-0132x123›
+‹nick%40example.com› is an address
+SSN: ‹123-45-6789›
+SSN = ‹123456789›
+ssn (‹123456789›)
+social security number is ‹123456789›
+5,jc8743,‹192.168.0.12›,superuser
+Nick,‹415-555-0132›,‹4155550132›,‹123-45-6789›
+‹3056 930902 5904›

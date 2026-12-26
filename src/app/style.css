@@ -1,0 +1,148 @@
+@import "./rows.css";
+/* The light in which the example stands. Point at a switch, and it glides to the line that switch changes. */
+@property --at { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --rest { syntax: "<number>"; inherits: false; initial-value: 1; }
+
+:root {
+  --pill: light-dark(#fff, #1b1b1b); --over: light-dark(#fff, #272727);
+  --lift: 0 1px 1px light-dark(rgb(0 0 0 / 0.05), transparent), 0 3px 6px -1px light-dark(rgb(0 0 0 / 0.08), transparent), 0 12px 24px -8px light-dark(rgb(0 0 0 / 0.2), transparent);
+  --higher: 0 1px 1px light-dark(rgb(0 0 0 / 0.05), transparent), 0 5px 9px -1px light-dark(rgb(0 0 0 / 0.1), transparent), 0 18px 30px -9px light-dark(rgb(0 0 0 / 0.26), transparent);
+}
+/* theme.js sets this before anything is drawn, and the button at the top right changes it. */
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--back); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+body, button, input, textarea { font: 15px/1.45 "Supercase UI", ui-sans-serif, system-ui, sans-serif; color: inherit; }
+/* The extension puts its font on every page. This one still has to look like itself, also with an extension that was made at another address. */
+#supercase main * { font-family: "Supercase UI", ui-sans-serif, system-ui, sans-serif !important; font-feature-settings: normal !important; }
+
+/* The text and the switches share one row height, so every line of the example has its own switch right next to it. */
+main {
+  --row: clamp(43px, 5.9dvh, 62px); --size: calc(var(--row) * 0.56);
+  display: grid; grid-template-columns: calc(var(--size) * 18) max-content; justify-content: center; column-gap: clamp(36px, 5.2vw, 96px); padding: 30px 40px 48px; opacity: 0; transition: opacity 0.4s;
+}
+main > * { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+main.ready { opacity: 1; }
+main:not(.ready) *, main:not(.ready) ::after { transition: none; }
+@media (scripting: none) { main { opacity: 1; } }
+
+header { align-items: center; }
+header > :not(#theme) { grid-area: 1 / 1; }
+h1 { font-size: 21px; font-weight: 400; line-height: 1.2; }
+header p { padding-left: 118px; color: var(--quiet); white-space: nowrap; }
+#theme { grid-area: 1 / 2; justify-self: end; display: grid; place-items: center; width: 38px; height: 38px; margin-right: -9px; padding: 0; background: none; box-shadow: none; color: var(--quiet); }
+#theme:hover { color: var(--ink); }
+#theme svg { width: 20px; fill: currentColor; }
+.sun path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.sun, .moon { transform-origin: 50% 50%; transition: opacity 0.14s, rotate 0.24s var(--spring), scale 0.24s var(--spring); }
+[data-theme="dark"] .sun, :root:not([data-theme="dark"]) .moon { opacity: 0; rotate: -30deg; scale: 0.75; }
+
+.stage { padding: calc(var(--row) * 0.9) 0 calc(var(--row) * 0.75); }
+#text {
+  height: calc(var(--row) * 10); padding: 0; resize: none; border: 0; outline: 0; background: none; color: inherit; font-size: var(--size); line-height: var(--row); overflow: hidden; view-transition-name: text;
+  mask-image: linear-gradient(rgb(0 0 0 / var(--rest)) calc(var(--at) * var(--row)), #000 0 calc((var(--at) + 1) * var(--row)), rgb(0 0 0 / var(--rest)) 0); transition: --rest 0.25s;
+}
+#text[data-mono] { font-size: calc(var(--size) * 0.82); } /* letters that are all equally wide look bigger, and need more room */
+#text[data-lit] { --rest: 0.32; transition: --rest 0.25s, --at 0.3s var(--enter); }
+#text:focus-visible { outline: 1px solid var(--quiet); outline-offset: 10px; border-radius: 1px; }
+#text[data-clicked]:focus-visible { outline: 0; }
+/* Flip a switch, and only the big text fades from one font to the next. Everything around it stays live. */
+:root { view-transition-name: none; }
+:root.turning { view-transition-name: root; }
+::view-transition { pointer-events: none; }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.22s; }
+
+#parts { display: grid; grid-template: repeat(10, var(--row)) / auto auto 1fr; align-content: start; font-size: clamp(16px, calc(var(--size) * 0.64), 20px); }
+.part { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.part > [role="switch"] { margin-right: 16px; }
+.what { align-self: stretch; display: grid; align-items: center; cursor: pointer; }
+.waiting > [role="switch"] { background: var(--off); }
+.waiting > [role="switch"]::after { translate: 0; background: light-dark(#fff, #f2f2f2); }
+.part.waiting > .what { color: var(--quiet); }
+
+/* The arrow of a part shows up when you point at its row, and always where there is no mouse to point with. */
+.now { opacity: 0; }
+.part:hover > .now, .now:focus-visible, .now[aria-expanded="true"], .now.words { opacity: 1; }
+.now.words { padding: 0 13px; background: var(--sunk); }
+@media (hover: none) { .now { opacity: 1; } }
+
+.dots input { appearance: none; background: conic-gradient(#ff2d3d, #ff9d00, #21c55d, #2b87ff, #a84dff, #ff2d3d); }
+.dots input::-webkit-color-swatch-wrapper { padding: 0; opacity: 0; }
+.dots input::-moz-color-swatch { border: 0; opacity: 0; }
+.wide textarea { width: 100%; min-height: 76px; padding: 12px 14px; resize: vertical; border: 0; border-radius: 14px; background: var(--sunk); font-size: 16px; line-height: 1.5; }
+.wide p, .wide label { padding: 6px 14px 4px; color: var(--quiet); font-size: 13px; line-height: 1.45; }
+.wide p:empty { display: none; }
+.wide p button { display: inline; height: auto; padding: 0; border-radius: 3px; background: none; box-shadow: none; color: inherit; font-size: inherit; text-decoration: underline; }
+.wide p button:hover { color: var(--ink); }
+.wide label { display: flex; gap: 18px; align-items: center; justify-content: space-between; padding-block: 8px 10px; cursor: pointer; }
+.wide textarea:focus-visible { outline: 1.5px solid var(--quiet); outline-offset: -1.5px; }
+.wide .looks { grid-template-columns: 1fr 1fr; }
+.wide .look { padding: 0 12px; }
+.wide .look > :first-child { font-size: 15px; }
+.wide .look > :last-child { display: none; }
+
+button { height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--pill); box-shadow: var(--lift); white-space: nowrap; cursor: pointer; transition: background 0.14s, color 0.14s, box-shadow 0.18s, translate 0.18s, scale 0.24s var(--spring); }
+button:active { scale: 0.97; }
+button:disabled { opacity: 0.5; cursor: progress; }
+.under, .get { align-items: center; }
+#peek { justify-self: start; height: 34px; margin-left: -14px; padding: 0 14px; background: none; box-shadow: none; color: var(--ink); font-size: 14px; }
+#peek:hover { background: var(--sunk); }
+#peek[aria-pressed="true"] { margin-left: 0; background: var(--ink); color: var(--back); }
+
+.get { padding-top: 20px; }
+.pills { display: flex; gap: 12px; }
+.pills .main { background: var(--ink); color: var(--back); }
+@media (hover: hover) {
+  .pills button:not(:disabled):hover { background: var(--over); box-shadow: var(--higher); translate: 0 -1px; }
+  .pills .main:not(:disabled):hover { background: light-dark(#222, #e2e2e2); }
+}
+#said { grid-column: 1; margin-top: 18px; font-size: 14px; text-wrap: pretty; }
+#said:empty { display: none; }
+#said.quiet { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* Everything there is to know, for whoever asks. After Arc's accordion: the height is on a spring that never overshoots, and the answer settles into place. */
+.ask { display: block; width: 0; min-width: 100%; padding-top: calc(var(--row) * 0.6); } /* as wide as what is above it, and no wider */
+details { scroll-margin-bottom: 24px; }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 44px; margin: 0 -14px; padding: 0 14px; border-radius: 14px; list-style: none; cursor: pointer; transition: background 0.14s; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 4px 0 0; border: solid var(--quiet); border-width: 0 1.6px 1.6px 0; rotate: 45deg; transition: rotate 0.24s var(--spring), margin 0.24s var(--spring), border-color 0.14s; }
+summary:hover { background: var(--sunk); }
+summary:hover::after, [open] > summary::after { border-color: var(--ink); }
+[open] > summary::after { margin-top: 4px; rotate: -135deg; }
+summary:focus-visible { outline-offset: -2px; }
+details::details-content { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.32s var(--spring), opacity 0.16s, content-visibility 0.32s allow-discrete; }
+details[open]::details-content { grid-template-rows: 1fr; opacity: 1; }
+details > div { min-height: 0; overflow: hidden; color: var(--quiet); line-height: 1.6; text-wrap: pretty; }
+details > div > * { max-width: 68ch; translate: 0 -6px; transition: translate 0.32s var(--spring); }
+details[open] > div > * { translate: 0; }
+details > div > :first-child { padding-top: 4px; }
+details > div > :last-child { padding-bottom: 20px; }
+details p + p, details ol + p { margin-top: 10px; }
+details a { color: inherit; }
+details ol { padding: 0; list-style: none; counter-reset: step; }
+details li { display: grid; grid-template-columns: 24px 1fr; counter-increment: step; }
+details li::before { content: counter(step) "."; }
+details li + li { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { details::details-content { transition: none; } }
+
+@media (max-width: 900px) {
+  main { --row: 34px; --size: clamp(15px, 4.55vw, 19px); display: block; padding: 20px 20px 32px; }
+  main > * { display: block; }
+  header { position: relative; }
+  h1 { display: inline; }
+  header p { display: inline; padding-left: 10px; }
+  header p span { display: none; }
+  #theme { position: absolute; top: -5px; right: 0; }
+  .stage { padding: 18px 0 6px; }
+  #text { position: sticky; top: 0; z-index: 1; display: block; width: 100%; background: var(--back); }
+  #parts { --row: 48px; margin-top: 14px; font-size: 17px; }
+  .now { height: 36px; min-width: 36px; }
+  .under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 4px; }
+  .get { padding-top: 14px; }
+  .pills { flex-wrap: wrap; }
+  .pills .main { flex: 1 0 100%; }
+  .pills button { flex: 1; }
+  .ask { width: auto; padding-top: 22px; }
+  summary { min-height: 48px; }
+}
