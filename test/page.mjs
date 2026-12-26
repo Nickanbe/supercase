@@ -2,7 +2,7 @@
 // to break out of the packer, and loads the Chrome extension into a real browser to see what websites can find out from it.
 import { chromium, firefox, webkit } from "playwright";
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { availableParallelism } from "node:os";
 import { DEBUG, openPopup } from "./popup.mjs";
@@ -857,6 +857,67 @@ async function trouble() {
   await c.close(); web.close();
 }
 
+/**
+ * The one for the Chrome Web Store, which starts without any website and asks where it may work. Nobody can answer the browser's own question
+ * here. But a yes from the browser's page with all extensions counts too, and then the question doesn't come up.
+ */
+async function store() {
+  execFileSync("node", ["tools/store.mjs"], { stdio: ["ignore", "ignore", "inherit"] });
+  const dir = `${process.cwd()}/store/supercase`, usual = (await madeWith()).dir, read = (f) => readFileSync(`${dir}/${f}`, "utf8"), m = JSON.parse(read("manifest.json")), files = readdirSync(dir, { recursive: true }).filter((f) => statSync(`${dir}/${f}`).isFile());
+  const other = files.filter((f) => !existsSync(`${usual}/${f}`) || !readFileSync(`${dir}/${f}`).equals(readFileSync(`${usual}/${f}`))).sort().join(), home = (text) => text.replace(/HOME = ".*"/, "");
+  check(other === "icons/128.png,manifest.json,parts.js,welcome.css,welcome.html" && read("parts.js").includes(`HOME = "www.nickbeaird.com/supercase"`) && home(read("parts.js")) === home(readFileSync(`${usual}/parts.js`, "utf8")), `store: apart from its manifest, its icon and the page that opens first, it is the same as the download: ${other}`);
+  check(!m.key && !m.host_permissions && m.permissions.join() === "activeTab,scripting,storage" && m.optional_permissions.join() === "webNavigation" && m.optional_host_permissions.join() === "<all_urls>" && m.description.length <= 132 && m.name === "Supercase", `store: its manifest asks for no website, and its ${m.description.length} letters of description fit`);
+
+  const web = await website(), one = web.at("one"), two = web.at("two"), wait = (ms) => new Promise((done) => setTimeout(done, ms)), trace = (p) => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--supercase") + document.fonts.size);
+  /** Somebody who adds it with two websites open, and then goes from one page of the first website to another. */
+  const start = async (path) => {
+    const { c, add, profile, browser } = await person(), opened = [], left = await c.newPage(), p = await c.newPage(), q = await c.newPage();
+    await p.goto(`${one}page?${encodeURIComponent(`${two}inside`)}`); await q.goto(two);
+    c.on("page", (x) => opened.push(x)); const w = await add(path), id = new URL(w.url()).host; for (let i = 0; i < 100 && !opened.length; i++) await wait(50); await wait(300);
+    await left.goto(`${one}left`); await left.evaluate(() => { window.kept = "from memory"; }); await left.goto(`${one}next`);
+    const list = await c.newPage(); await list.goto("chrome://extensions/");
+    return { c, w, left, p, q, opened: opened.filter((x) => x !== list), yes: (...to) => list.evaluate(([id, to]) => Promise.all(to.map((x) => chrome.developerPrivate.addHostPermission(id, x))), [id, to]), menu: async (x) => { await x.bringToFront(); return openPopup(w, profile, browser, x.url()); } };
+  };
+  const asks = () => [...document.querySelectorAll("#site button")].map((x) => x.textContent).join(" or "), PASSWORDS = "#parts .row:nth-child(6) .part", SITE = "#site .part";
+
+  let { c, w, left, p, q, opened, yes, menu } = await start(dir);
+  const warns = await w.evaluate(() => chrome.management.getPermissionWarningsByManifest(JSON.stringify(chrome.runtime.getManifest()))), traces = [await trace(p), await trace(q)].join();
+  check(!warns.length && traces === "0,0" && opened.length === 1 && opened[0].url().endsWith("/welcome.html") && (await opened[0].evaluate(asks)) === "Every website", `store: adding it comes without a warning, leaves open pages alone and opens one page that asks where it should work: ${JSON.stringify([warns, traces, opened.map((x) => x.url())])}`);
+  let pop = await menu(p); const first = [await pop.evaluate(asks), (await pop.switches()).filter((x) => x.endsWith(": on")).length];
+  await pop.evaluate(() => { const real = chrome.permissions.request; chrome.permissions.request = () => { chrome.permissions.request = real; return Promise.resolve(false); }; }); await pop.click("#site button"); await wait(300);
+  check(first.join() === "This website or Every website,8" && (await pop.evaluate(asks)) === first[0] && (await trace(p)) === "0", `store: the menu asks on a website, and after a no it still does: ${first}`);
+  // The click on the icon opened this page to the extension for a while, and that is not a yes.
+  await pop.click(PASSWORDS); await wait(200); const quiet = [await trace(p)]; await pop.click(PASSWORDS); await wait(200); await p.evaluate(() => { window.kept = "from memory"; }); await p.goto(`${one}elsewhere`); quiet.push(await trace(p));
+  await p.evaluate(() => { setTimeout(() => history.back(), 0); }); await p.waitForFunction(() => location.pathname === "/page"); await wait(400); quiet.push(await trace(p), await p.evaluate(() => window.kept));
+  check(quiet.join() === "0,0,0,from memory", `store: without a yes, nothing gets onto that website, whatever you flip and wherever you go on it: ${quiet}`);
+  await pop.close(); pop = await menu(p); await yes("*://one.localhost/*"); await pop.click("#site button"); const seen = [await settles(p, "hidden"), await settles(left, "hidden"), await trace(q), await trace(p.frames()[1])].join();
+  check(seen === "hidden,hidden,0,0" && (await pop.switches())[0] === "This website: on", `store: after a yes to one website, its open pages change right away, and no other website does, not even in a frame: ${seen}`);
+  await pop.click(PASSWORDS); const flips = [await settles(p, "readable"), await settles(left, "readable")]; await pop.click(PASSWORDS); flips.push(await settles(p, "hidden")); await pop.close();
+  await left.evaluate(() => { setTimeout(() => history.back(), 0); }); await left.waitForFunction(() => location.pathname === "/left"); flips.push(await settles(left, "hidden"), await left.evaluate(() => window.kept));
+  check(flips.join() === "readable,readable,hidden,hidden,from memory", `store: they follow the switches, and the Back button brings back a page from before the yes with the font on it: ${flips}`);
+  // A color you picked is not in a file, so every page that opens has to get it from the extension.
+  const key = /KEY = "(\w+)"/.exec(read("parts.js"))[1], blue = async (x) => { let n; for (let i = 0; i < 60 && !(n?.blue > 20 && n.red < 5); i++) { await wait(50); n = await dots(x, await x.locator("#p").screenshot()); } return n.blue > 20 && n.red < 5; };
+  await w.evaluate((state) => chrome.storage.local.set({ state }), { key, ...USUAL, look: { cuss: "line" }, color: { cuss: "#2b87ff" }, off: ["code"], sites: [] }); const colors = [await blue(p)]; await p.goto(`${one}new`); await wears(p); colors.push(await blue(p)); await p.reload(); await wears(p); colors.push(await blue(p));
+  check(colors.join() === "true,true,true", `store: a color you pick shows on open pages and on ones that open later: ${colors}`);
+  pop = await menu(p); await pop.click(SITE); const off = [await settles(p, "away"), (await pop.switches())[0]]; await pop.click(SITE); off.push(await settles(p, "hidden"), await blue(p)); await pop.close(); pop = await menu(q); off.push(await pop.evaluate(asks)); await pop.close();
+  check(off.join() === "away,This website: off,hidden,true,This website or Every website", `store: you can switch it off there and on again, and on another website it asks again: ${off}`);
+  await w.evaluate(() => chrome.permissions.remove({ origins: ["*://one.localhost/*"] })); pop = await menu(p); const back = [await pop.evaluate(asks)]; await pop.close(); await p.goto(`${one}later`); await wait(300); back.push(await trace(p));
+  check(back.join() === "This website or Every website,0", `store: when you take your yes back, new pages stay plain, even after a click on the icon: ${back}`);
+  await c.close();
+
+  // A yes to every website comes with one more thing, and this one has that from the start: only a person can say yes to it.
+  const more = `${process.cwd()}/${OUT}/store-more`; cpSync(dir, more, { recursive: true }); writeFileSync(`${more}/manifest.json`, JSON.stringify({ ...m, permissions: [...m.permissions, "webNavigation"], optional_permissions: undefined }));
+  ({ c, w, left, p, q, opened, yes, menu } = await start(more)); const hi = opened[0], everywhere = async () => [await settles(p, "hidden"), await settles(p.frames()[1], "hidden"), await settles(left, "hidden"), await settles(q, "hidden")].join();
+  await yes("*://one.localhost/*", "<all_urls>"); pop = await menu(p); await pop.click("#site button"); const some = [await settles(p, "hidden"), await shows(p.frames()[1])].join(); await pop.close();
+  await hi.bringToFront(); await hi.locator("#site button").click(); const everything = await everywhere(), says = await hi.locator("#site").innerText(); pop = await menu(q); const names = await pop.switches(); await pop.close();
+  check(some === "hidden,away" && everything === "hidden,hidden,hidden,hidden" && says === "It’s on. Go to any website." && names[0] === "This website: on", `store: after a yes to every website, every open page changes, and so do the frames in them: ${some} | ${everything} | ${says}`);
+  // The browser closed before the yes got through to its rules, and starts again.
+  const rule = (matches) => w.evaluate(async (matches) => { if (matches) await chrome.scripting.updateContentScripts([{ id: "supercase", persistAcrossSessions: true, matches }]); else await chrome.runtime.onStartup.dispatch(); return (await chrome.scripting.getRegisteredContentScripts())[0].matches.join(); }, matches), rules = [await rule(["*://one.localhost/*"])];
+  await rule(); for (let i = 0; i < 40 && !rules[1]?.includes("<all_urls>"); i++) { await wait(50); rules[1] = await rule(); } await q.goto(`${two}later`); rules.push(await settles(q, "hidden"));
+  check(rules.join(" | ") === "*://one.localhost/* | *://one.localhost/*,<all_urls> | hidden", `store: and if the browser closed right after that yes, the next start puts it right: ${rules.join(" | ")}`);
+  await hi.screenshot({ path: `${OUT}/store-welcome.png` }); await c.close(); web.close();
+}
+
 const LIMIT = Number(process.env.LIMIT ?? 600); // seconds. A fast computer needs about twenty, GitHub's needs 200 to 260
 /** Flips switches while eight tabs keep loading pages. However it falls, every page has to end up the way the switches are. */
 async function flipping() {
@@ -883,7 +944,7 @@ setTimeout(() => { console.log(`  FAIL took longer than ${LIMIT} seconds: ${[...
 const each = (go) => Object.entries({ chromium, webkit, firefox }).map((x) => Object.defineProperty(() => go(...x), "name", { value: `${go.name} ${x[0]}` }));
 /** The slow ones first, and only as many at a time as this computer can take. With a browser too many, clicks and downloads wait for each other until they time out. */
 const todo = [
-  switches, frames, ahead, trouble, flipping, () => extension(false), () => extension(true), links, tabs, settings, ...each(rows), ...each(hides), ...each(sizes), ...each(downloads), ...each(packer), ...each(theme), ...each(questions), ...each(keyboard), ...each(back),
+  switches, frames, ahead, trouble, flipping, ...(process.env.WEBSITE ? [] : [store]), () => extension(false), () => extension(true), links, tabs, settings, ...each(rows), ...each(hides), ...each(sizes), ...each(downloads), ...each(packer), ...each(theme), ...each(questions), ...each(keyboard), ...each(back),
   () => look("desktop", { width: 1440, height: 900 }, { colorScheme: "dark" }), () => look("light", { width: 1440, height: 900 }, { colorScheme: "light" }), () => look("phone", { width: 390, height: 844 }, { colorScheme: "dark", hasTouch: true, isMobile: true }),
 ];
 const some = todo.filter((go) => new RegExp(process.env.ONLY ?? "").test(go.name || String(go))); // ONLY="links|firefox" for a few of them

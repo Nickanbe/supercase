@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Supercase</title>
+    <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="welcome.css">
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body data-note="It’s on. Go to any website.">
+    <h1>Supercase</h1>
+    <div id="site"></div>
+    <p class="tip asking">Or pick them one by one: open a website, then click the S at the top of your browser.</p>
+    <p class="tip">The S at the top of your browser opens this menu on any website.</p>
+    <p class="tip">Can’t see the S? It’s behind the puzzle piece.</p>
+    <div class="pick" role="group" aria-label="Letter style"><button type="button" data-kind="sans">Sans</button><button type="button" data-kind="mono">Mono</button></div>
+    <div id="parts"></div>
+    <p id="said" role="status"></p>
+  </body>
+</html>

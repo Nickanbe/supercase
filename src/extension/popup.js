@@ -1,6 +1,6 @@
 // What opens when you click the icon. It only shows what is on and how that looks, and writes down what you change. background.js does the rest.
 import { COLORS, PARTS, START } from "./parts.js";
-import { colorOf, colors, isHome, lookOf, read, siteOf, write } from "./switches.js";
+import { around, asksFirst, colorOf, colors, isHome, lookOf, read, siteOf, write } from "./switches.js";
 
 const $ = (q) => document.querySelector(q), make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
 /** In a font that can do everything, switch off all but one part, and show that one in one of its looks. */
@@ -83,9 +83,26 @@ const flip = (list, x, yes) => [...list.filter((y) => y !== x), ...(yes ? [x] : 
 on.onchange = () => save({ sites: flip(state.sites, site, !on.checked) });
 for (const b of kinds) b.onclick = () => save({ mono: b.dataset.kind === "mono" });
 
+/** Where it may work. With a yes to all websites, it also gets to know when a page opens, and what is in a tab. */
+const EVERY = { permissions: ["webNavigation"], origins: ["<all_urls>"] }, HERE = { origins: site ? [around(url)] : [] };
+const may = (where) => !asksFirst() || chrome.permissions.contains(where);
+let [here, every] = await Promise.all([!!site && may(HERE), may(EVERY)]);
+/** The browser asks if you are sure, and it can close this menu to do so. That is why background.js takes it from there. */
+async function ask(where) {
+  const yes = chrome.permissions.request(where); // before anything else, because it only counts right after a click
+  if (state.sites.includes(site)) await save({ sites: flip(state.sites, site, false) });
+  if (await yes.catch(() => false)) { here = !!site; every ||= where === EVERY; top(changeable); on.focus(); }
+}
+
+let changeable;
 function top(allowed) {
+  changeable = allowed;
   line.title = site ?? "";
-  $("#site").replaceChildren(allowed && site && !isHome(url) ? line : make("p", { textContent: !allowed ? "Extensions can’t change this page." : site ? "This page shows the font you’re making." : "This page has no address, so it has no switch of its own." }));
+  const own = allowed && site && !isHome(url), button = (textContent, where) => make("button", { type: "button", textContent, onclick: () => ask(where) });
+  $("#site").replaceChildren(
+    own && here ? line
+    : !every ? make("div", { className: "where" }, make("p", { textContent: "Where should it work?" }), ...(own ? [button("This website", HERE)] : []), button("Every website", EVERY))
+    : make("p", { textContent: document.body.dataset.note ?? (!allowed ? "Extensions can’t change this page." : site ? "This page shows the font you’re making." : "This page has no address, so it has no switch of its own.") }));
   paint();
 }
 /** Browsers keep some pages to themselves, such as their settings and their store. Asking is the only way to find out, and taking away a rule that isn't there changes nothing. A page that is busy doesn't answer, but it isn't one of those. */

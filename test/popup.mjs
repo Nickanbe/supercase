@@ -4,9 +4,16 @@ import { readFileSync } from "node:fs";
 
 export const DEBUG = "--remote-debugging-port=0";
 
-/** `profile` is the browser's folder, which is where it writes down the port. */
-export async function openPopup(worker, profile) {
-  await worker.evaluate(() => chrome.action.openPopup());
+/**
+ * `profile` is the browser's folder, which is where it writes down the port. With `browser` and `tab` it is a real click on the icon, which
+ * is when the browser tells an extension what website you are on. `tab` is the address in it.
+ */
+export async function openPopup(worker, profile, browser, tab) {
+  if (!browser) await worker.evaluate(() => chrome.action.openPopup());
+  else {
+    const { targetInfos } = await browser.send("Target.getTargets", { filter: [{ type: "tab" }] });
+    await browser.send("Extensions.triggerAction", { id: new URL(worker.url()).host, targetId: targetInfos.find((t) => t.url === tab).targetId });
+  }
   const port = readFileSync(`${profile}/DevToolsActivePort`, "utf8").split("\n")[0];
   let target;
   for (let i = 0; !target && i < 100; i++) {

@@ -1,6 +1,17 @@
 // What is switched on, how it looks, and how that gets onto web pages. All of it is style rules: none of this extension's code runs inside a page.
 import { COLORS, HOME, KEY, PARTS, START } from "./parts.js";
 
+/** The one from the Chrome Web Store starts without any website. You say where it may work, and the browser asks if that is right. */
+export const asksFirst = () => !!chrome.runtime.getManifest().optional_host_permissions;
+/** All pages on the website of this one, the way the browser wants to be asked about them. */
+export const around = (url) => (url.startsWith("file:") ? "file:///*" : `*://${new URL(url).hostname.replace(/\.$/, "")}/*`);
+/**
+ * Where it may work. A click on its icon opens the website you are on to it as well, until you leave that website, because the menu has to know which
+ * one it is. That is not a yes. So nothing goes onto a page before one of these two says so, and the browser gets no rules for other websites.
+ */
+const allowed = async () => (asksFirst() ? (await chrome.permissions.getAll()).origins : ["<all_urls>"]);
+const mayOn = async (url) => !asksFirst() || !siteOf(url) || chrome.permissions.contains({ origins: [around(url)] });
+
 /**
  * `off`: the parts that are switched off. `look` and `color`: what you changed about the others. `mono`: all text in letters that are equally wide.
  * `sites`: the websites it stays away from. Another download starts the way things were on the page that made it, and keeps the websites.
@@ -75,7 +86,10 @@ async function framesOf(tabId) {
   return { frames, page, url };
 }
 
-async function dressTab(tabId, now, old) {
+async function dressTab({ id: tabId, url: address }, now, old) {
+  if (!(await mayOn(address))) return;
+  // After a yes to only some websites the browser doesn't list what is in a tab. Then all of it goes by its page, and without a yes to that one there is no address.
+  if (!chrome.webNavigation) return siteOf(address) && dress({ tabId, allFrames: true }, address, now, old);
   const { frames, page, url } = await framesOf(tabId);
   // The browser leaves some frames out of that list ("blob:"). So when they all go the same way, tell the whole tab.
   const same = page && new Set(frames.map((f) => `${wears(url(f), now)} ${!!old && wears(url(f), old)}`)).size < 2;
@@ -87,23 +101,37 @@ async function dressTab(tabId, now, old) {
 
 /** What you changed, as files, because those are all that the browser takes for pages that open later. */
 const filesOf = (now) => [...(now.mono ? ["look/mono.css"] : []), ...PARTS.flatMap((p) => (now.off.includes(p.id) ? [`off/${p.id}.css`] : lookOf(p, now) === p.looks[0] ? [] : [`look/${p.id}.${lookOf(p, now).id}.css`]))];
-const rulesFor = (now) => ({
-  id: "supercase", matches: ["<all_urls>"], excludeMatches: [...HOMES, ...now.sites.flatMap(pagesOf)],
+const rulesFor = (now, matches) => ({
+  id: "supercase", matches, excludeMatches: [...HOMES, ...now.sites.flatMap(pagesOf)],
   css: ["font.css", ...filesOf(now)], allFrames: true, matchOriginAsFallback: true, runAt: "document_start",
   persistAcrossSessions: true, // say it, or changing them later makes the browser drop them when it closes
 });
 const registered = async () => (await chrome.scripting.getRegisteredContentScripts({ ids: ["supercase"] }))[0];
-const alike = (a, b) => { const what = (r) => JSON.stringify([r?.css, [...(r?.excludeMatches ?? [])].sort()]); return what(a) === what(b); };
+const alike = (a, b) => { const what = (r) => JSON.stringify([r?.css, ...[r?.matches, r?.excludeMatches].map((x) => [...(x ?? [])].sort())]); return what(a) === what(b); };
+/** Pages opened from now on get their rules from the browser, before anything is drawn. */
+export async function register(now, has) {
+  const matches = await allowed(), old = has ?? (await registered());
+  if (matches.length) await chrome.scripting[old ? "updateContentScripts" : "registerContentScripts"]([rulesFor(now, matches)]);
+  else if (old) await chrome.scripting.unregisterContentScripts({ ids: [old.id] });
+}
 
 /**
- * Pages opened from now on get their rules from the browser, before anything is drawn. Then come the pages that are open: `old` is what they
+ * First the rules for pages that open later, and then the pages that are open: `old` is what they
  * show already. In this order, a page that opens at this very moment gets its rules from one of the two, or from both, which does no harm.
  * If an earlier flip never reached the rules, it never reached the pages either, and then nobody knows what those show.
  */
 export async function apply(now, old) {
-  const has = await registered(), known = old === NOTHING || (old && alike(has, rulesFor(old))) ? old : undefined;
-  await chrome.scripting[has ? "updateContentScripts" : "registerContentScripts"]([rulesFor(now)]);
-  await Promise.all((await chrome.tabs.query({ discarded: false })).map(({ id }) => dressTab(id, now, known)));
+  const has = await registered(), known = old === NOTHING || (old && alike(has, rulesFor(old, await allowed()))) ? old : undefined;
+  await register(now, has);
+  await Promise.all((await chrome.tabs.query({ discarded: false })).map((tab) => dressTab(tab, now, known)));
+}
+
+/** A yes to more websites. The ones from before are up to date, and the others have never seen this extension. */
+export async function arrive({ origins }) {
+  const now = await read(), before = (await allowed()).filter((x) => !origins.includes(x));
+  await register(now);
+  const old = { ...now, sites: { includes: (site) => now.sites.includes(site) || !pagesOf(site).some((x) => before.includes(x)) } };
+  if (origins.length) await Promise.all((await chrome.tabs.query({ url: origins, discarded: false })).map((tab) => dressTab(tab, now, old)));
 }
 
 /** There is no file for every color. So a page that opens gets the ones you changed from here, while its fonts are still on their way. */
@@ -112,14 +140,20 @@ export async function paint({ tabId, frameId, parentFrameId, documentId, url }) 
   if (!Object.keys(now.color).length) return;
   // A website that is switched off could read your colors in a frame without an address.
   const sheet = palette(frameId && !siteOf(url) ? (await framesOf(tabId)).url({ url, parentFrameId }) : url, now);
-  if (sheet) put({ tabId, documentIds: [documentId] }, sheet);
+  if (sheet && (await mayOn(url))) put({ tabId, documentIds: [documentId] }, sheet);
+}
+
+/** The same after a yes to only some websites, for whatever is in the tab by now. It may have them already, and once is enough. */
+export async function repaint({ id, url }) {
+  const now = await read(), sheet = Object.keys(now.color).length && palette(url, now);
+  if (sheet && (await mayOn(url))) for (const go of [take, put]) go({ tabId: id, allFrames: true }, sheet);
 }
 
 /** The Back button can bring a page back the way you left it, with the rules it had then. */
-export const again = async (tabId) => dressTab(tabId, await read());
+export const again = async (tab) => dressTab(tab, await read());
 
 /** The browser may have closed right after a flip, before that reached the rules, or said no to it. */
 export async function catchUp() {
   const now = await read();
-  if (!alike(await registered(), rulesFor(now))) await apply(now);
+  if (!alike(await registered(), rulesFor(now, await allowed()))) await apply(now);
 }

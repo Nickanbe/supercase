@@ -81,7 +81,7 @@ test("the switches start over after a download with something else picked, and n
 test("in a folder of a bigger website, it leaves only that folder alone", async () => {
   const { apply, isHome, NOTHING, tidy } = await switchesOf(make({}, "https://my-site.example/supercase/"));
   let rules: { excludeMatches: string[] }[] = [];
-  Object.assign(globalThis, { chrome: { scripting: { getRegisteredContentScripts: async () => [], registerContentScripts: async (x: typeof rules) => { rules = x; } }, tabs: { query: async () => [] } } });
+  Object.assign(globalThis, { chrome: { runtime: { getManifest: () => ({}) }, scripting: { getRegisteredContentScripts: async () => [], registerContentScripts: async (x: typeof rules) => { rules = x; } }, tabs: { query: async () => [] } } });
   await apply(tidy(), NOTHING);
   const skipped = (url: string) => rules[0].excludeMatches.some((m) => new RegExp(`^${m.split("*").map((x) => x.replace(/[\\.?+/]/g, "\\$&")).join(".*")}$`).test(url));
   const PAGES = { "supercase/": true, "supercase": true, "supercase/index.html": true, "supercase/?x=1": true, "supercase?x=1": true, "": false, "supercase-blog/": false, "supercase2/": false, "blog/supercase/": false };
@@ -117,7 +117,7 @@ test("the extension starts the way things are on the page", async () => {
 test("what you pick in the menu goes to the same places in a sheet, in the files for later pages, and in the font", async () => {
   const files = make(), { PARTS, COLORS } = await partsOf(files), { apply, colors, NOTHING, tidy } = await switchesOf(files), put: { css?: string; files?: string[] }[] = [];
   let rules: { css: string[] }[] = [];
-  Object.assign(globalThis, { chrome: { scripting: { getRegisteredContentScripts: async () => rules, registerContentScripts: async (x: typeof rules) => { rules = x; }, updateContentScripts: async (x: typeof rules) => { rules = x; }, insertCSS: async (x: (typeof put)[number]) => { put.push(x); }, removeCSS: async () => {} }, tabs: { query: async () => [{ id: 1 }] }, webNavigation: { getAllFrames: async () => [{ frameId: 0, url: "https://other.example/", documentId: "x" }] } } });
+  Object.assign(globalThis, { chrome: { runtime: { getManifest: () => ({}) }, scripting: { getRegisteredContentScripts: async () => rules, registerContentScripts: async (x: typeof rules) => { rules = x; }, updateContentScripts: async (x: typeof rules) => { rules = x; }, insertCSS: async (x: (typeof put)[number]) => { put.push(x); }, removeCSS: async () => {} }, tabs: { query: async () => [{ id: 1 }] }, webNavigation: { getAllFrames: async () => [{ frameId: 0, url: "https://other.example/", documentId: "x" }] } } });
   const before = tidy(), now = { ...before, off: ["typos"], look: { cuss: "bar", slop: "highlight" }, color: { slop: "#2b87ff" }, mono: true };
   await apply(before, NOTHING); put.length = 0; await apply(now, before);
   expect(rules[0].css).toEqual(["font.css", "look/mono.css", "look/cuss.bar.css", "look/slop.highlight.css", "off/typos.css"]);
