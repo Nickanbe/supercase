@@ -79,6 +79,11 @@ const CASES: Record<string, [typed: string, seen: string][]> = {
     ["12345,67 and 1234567,89 €", "12345,67 and 1234567,89 €"], ["1234567, 7654321", "1,234,567, 7,654,321"], ["code 482913, code: 482913", "code 482913, code: 482913"], ["482913 is your code", "482913 is your code"], ["Order 1234567, port 27017", "Order 1234567, port 27017"], ["unzip 12345 files", "unzip 12,345 files"]],
 };
 
+test("in Mono every sign keeps a place of its own, so dots and arrows never sit on the letters before them", () => {
+  const t = typist(buildFont(bases.mono, { parts: [] })), one = t.width("a");
+  for (const x of "... .. -> --> => ==> == === != !== >= <= -- --- <!-- <- <= ?? ??? || ||= |> <| {| |} ~~ ~> ~= := /= ### %% </> <> >>= .=".split(" ")) expect([x, t.width(`a${x}b`) / one]).toEqual([x, x.length + 2]);
+});
+
 describe.each(["sans", "mono"] as const)("%s", (kind) => {
   for (const [id, cases] of Object.entries(CASES)) test(id.endsWith(" ") ? `${id}leaves good writing alone` : `${id}, alone and with everything else on`, () => {
     const part = id.trim(), alone = see(bases[kind], only(part)), together = see(bases[kind], all(["bitcoin"]));

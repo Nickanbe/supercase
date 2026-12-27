@@ -31,7 +31,7 @@ export function shaper(font: Uint8Array, info: BaseInfo) {
     b.guessSegmentProperties();
     hb.shape(f, b, features ? features.split(",").map((x) => hb.Feature.fromString(x)!) : undefined);
     const out = b.getGlyphInfos().map((g) => ({ ...name(g.codepoint), at: g.cluster, glyph: g.codepoint }));
-    // Geist joins some letters into one shape of its own ("tt", "--"). Read those as the text they stand for.
+    // Geist joins some letters into one shape of its own ("tt", "->"). Read those as the text they stand for.
     return out.map((g, i) => (g.ch !== "?" || !g.as.startsWith("glyph") ? g : { ...g, ch: out[i - 1]?.at === g.at ? "" : text.slice(g.at, out.slice(i).find((x) => x.at !== g.at)?.at) }));
   };
 }
