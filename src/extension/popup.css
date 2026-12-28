@@ -11,6 +11,11 @@ button:active { scale: 0.97; }
 .part > [role="switch"] { margin: 0 14px; }
 #site .part { height: 58px; }
 #site p { grid-column: 1 / -1; padding: 18px 0 16px; color: var(--quiet); text-align: center; }
+/* The one from the Chrome Web Store asks this first. */
+.where { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 6px 14px 0; }
+#site .where p { flex: 1 0 100%; padding: 16px 0 6px; color: var(--ink); font-size: 16px; }
+.where button { flex: 1; height: 44px; background: var(--sunk); color: var(--ink); }
+.where button:last-child { background: var(--ink); color: var(--back); }
 #parts { transition: opacity 0.2s; }
 .opts { width: 288px; }
 /* The plain words and the finished ones lie on top of each other, and the switch fades from one to the other. */

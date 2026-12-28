@@ -110,7 +110,7 @@ The texts by people and by chatbots are from [HAP-E](https://huggingface.co/data
 
 Fonts are built in your browser. The page sends nothing you type anywhere, and its content policy blocks it from reaching any other server. Your choices and your own words are kept in your browser's storage, and **clear them** removes the words again. The link in the address bar holds your choices and colors, never your words. Opening somebody else's link doesn't replace what you saved, and it leaves your own words off.
 
-The extension is allowed to change every website, because that is what it is for. All it adds to them is style rules and fonts, and none of its code runs inside a website. The browser tells it when a page opens, which Chrome calls "Read your browsing history" on the extension's details page. It uses that to give the page the colors you picked, and to bring it up to date when you go back to it. It keeps no list and sends nothing anywhere, and its policy keeps its own pages from loading or calling anything outside its folder. What you pick, and where you switch it off, stays in your browser.
+The extension is allowed to change every website, because that is what it is for. All it adds to them is style rules and fonts, and none of its code runs inside a website. The browser tells it when a page opens, which Chrome calls "Read your browsing history" on the extension's details page. It uses that to give the page the colors you picked, and to bring it up to date when you go back to it. It keeps no list and sends nothing anywhere, and its policy keeps its own pages from loading or calling anything outside its folder. What you pick, and where you switch it off, stays in your browser. [PRIVACY.md](PRIVACY.md) has the short version, with a reason for each permission.
 
 ## Hosting it yourself
 
@@ -146,12 +146,14 @@ npm run build && npm run test:browser     # types into the page, tries every dow
 node test/speed.mjs                       # how long a keystroke takes in a very long paragraph. Run it on its own
 bun test/corpus.ts all some-book.txt      # lists everything each part marks in real writing
 bun test/numbers.ts some-folder           # the numbers above. test/numbers.py says which files it needs
+node tools/store.mjs                      # makes the extension for the Chrome Web Store
 SEED=5 LINES_EACH=60000 npx vitest run test/attack.test.ts   # hides made-up passwords. Each seed makes other ones
 ```
 
 - `src/parts` is what each part looks for. Keys and passwords have a file of their own, `secrets.ts`, and the word lists are in `src/parts/lists`.
 - `src/engine` turns that into font tables. It writes them directly, so the new font is there about 70 ms after you flip a switch in Chrome.
 - `src/extension` is what runs in the extension. It is plain JavaScript that goes into the download the way it is, so everyone can read what they install. `src/app/extension.ts` adds the rest: the fonts, the style rules and the manifest. After a change to `icon.svg`, `node tools/icons.mjs` makes the icons again.
+- `tools/store.mjs` makes the one for the Chrome Web Store, as a package and as a folder to try out, both in `store`. It is the same extension, except that it starts without any website and asks where it may work.
 - `tools/make_base.py` prepares the letters once: marked, blurred and underlined copies of Geist. Run it with `tools/base.sh`, which needs [uv](https://docs.astral.sh/uv/) and uses the exact packages in `make_base.py.lock`. The result is in `src/base`, so you only need this to change how things look. On another system the blurs can come out a little different. Each font goes with the JSON file next to it, and the page refuses two that don't belong together.
 
 GitHub runs the tests on Linux for every pull request, except the one for speed.
