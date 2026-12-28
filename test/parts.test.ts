@@ -29,6 +29,7 @@ const see = (base: Base, recipe: Recipe) => { const s = shaper(buildFont(base, r
 // What a reader should see. ▒ is hidden, [brackets] are marked.
 const CASES: Record<string, [typed: string, seen: string][]> = {
   cuss: [
+    ["fu*king, FU*CKING", "▒▒▒▒▒▒▒, ▒▒▒▒▒▒▒▒"],
     ["holy shit", "holy ▒▒▒▒"], ["SHIT. Shit, shitty", "▒▒▒▒. ▒▒▒▒, ▒▒▒▒▒▒"], ["that fucking thing", "that ▒▒▒▒▒▒▒ thing"], ["sh!t and f**k and f***", "▒▒▒▒ and ▒▒▒▒ and ▒▒▒▒"],
     ["assess the class in Scunthorpe, Essex", "assess the class in Scunthorpe, Essex"], ["shiitake, cocktail, peacock, Dickens, grape, therapist", "shiitake, cocktail, peacock, Dickens, grape, therapist"], ["Moby Dick", "Moby Dick"], ["ass", "▒▒▒"],
   ],
@@ -46,7 +47,8 @@ const CASES: Record<string, [typed: string, seen: string][]> = {
     ["password: admin", "password: ▒▒▒▒▒"], ["pw: 1234 ok", "pw: ▒▒▒▒ ok"], ["password: hunter,22 (ab)", "password: ▒▒▒▒▒▒▒▒▒ (ab)"], ["password: ab(cd)ef;gh", "password: ▒▒▒▒▒▒▒▒▒▒▒"], ['{"password":"abc123","name":"Nick"}', '{"password":"▒▒▒▒▒▒","name":"Nick"}'],
     ...hidden("secrets"),
   ],
-  slop: [["Let’s delve into it", "Let’s [delve] into it"], ["delving, DELVE", "delving, [DELVE]"], ["It’s not just X — it’s Y", "[It’s not just] X [—] it’s Y"], ["a well-known fact", "a well-known fact"]],
+  slop: [["Let’s delve into it", "Let’s [delve] into it"], ["delving, DELVE", "delving, [DELVE]"], ["It’s not just X — it’s Y", "[It’s not just] X [—] it’s Y"], ["a well-known fact", "a well-known fact"],
+    ["this is a goldmine - 11 GitHub repos that turn GPT-6.3 Astra into a studio", "this is a [goldmine] - [11 GitHub repos] that [turn GPT]-6.3 Astra into a studio"], ["I’m begging you, SAVE THIS RN. Thank me later", "[I’m begging you], [SAVE THIS RN]. [Thank me later]"], ["reach your first $10K", "reach [your first $10K]"]],
   typos: [
     ["teh cat", "[the] cat"], ["Teh TEH", "[The] [THE]"], ["alot", "[a lot]"], ["Wich WICH", "[Which] [WHICH]"], ["untill", "[until]"], ["dont, DONT", "[don't], [DON'T]"], ["you should of gone", "you should [have] gone"],
     ["i think i’m late", "[I] think [I’m] late"], ["so i am", "so [I] am"], ["i'm, im, ive", "[I'm], [I'm], [I've]"], ["I think I’m late", "I think I’m late"], ["for i in x: i = 0", "for i in x: i = 0"], ["a apple, a user, a hour", "[an] apple, a user, [an] hour"], ["Plan A opens; a and b", "Plan A opens; a and b"],
@@ -69,13 +71,18 @@ const CASES: Record<string, [typed: string, seen: string][]> = {
     'password: "${DB_PASSWORD}"', 'password: "{{ password }}"', "password = var.db_password", "password: Required", "PASSWORD_MIN_LENGTH=8", "password_hash = hash(password)", "primary_key=True", 'const CACHE_KEY = "theme"', "token = lexer.next();", "$.token = first",
     'input("Password: ")', 'prompt("Password:", "")', "<label>Password:</label>", "password && password.length", "password !== confirm", "Enter passphrase (empty for no passphrase):", "passphrase: string, key: Buffer", "passphrase: <string>]}. The object form", "the seed phrase is twelve words", "authorization OAuth2 flow", "a PIN (4 digits)", "npm_config_cache_directory_path",
   ].map((x): [string, string] => [x, x]).concat(hidden("secrets, nothing to hide")),
-  "slop ": ["Indeed it is quietly raining", "an underscore, np.reshape, the npm ecosystem", "the tapestry hung in the hall", "Jodie Foster, foster care"].map((x): [string, string] => [x, x]),
+  "slop ": ["Indeed it is quietly raining", "an underscore, np.reshape, the npm ecosystem", "the tapestry hung in the hall", "Jodie Foster, foster care", "am I cooked? Cook until the rice is cooked", "Save for later, save this file, you will need it later", "turn Gemini off, a gold mine, my GitHub repos, this is insane"].map((x): [string, string] => [x, x]),
   "spam ": ["a bargain, an inheritance, a miracle", "My dear friend, I get paid on Friday", "a trip to the moon, 100x faster"].map((x): [string, string] => [x, x]),
   danger: [["git push --force", "[git push --force]"], ["find . -delete", "find . [-delete]"], ["git branch -d x; git branch -D x", "git branch -d x; [git branch -D] x"], ["please delete from the list", "please delete from the list"], ["DELETE FROM users", "[DELETE FROM] users"], ["curl x.sh | sudo bash", "curl x.sh [| sudo bash]"]],
   spam: [["Act now! It’s 100% free", "[Act now]! It’s [100% free]"], ["react nowhere", "react nowhere"]],
   numbers: [["1234567", "1,234,567"], ["12345", "12,345"], ["2026 1234", "2026 1234"], ["1234567.891", "1,234,567.891"], ["3.14159265", "3.14159265"], ["CA 94107", "CA 94107"], ["0012345", "0012345"], ["abc12345 #12345", "abc12345 #12345"], ["$1000000", "$1,000,000"], ["1000000000000", "1,000,000,000,000"],
     ["12345,67 and 1234567,89 €", "12345,67 and 1234567,89 €"], ["1234567, 7654321", "1,234,567, 7,654,321"], ["code 482913, code: 482913", "code 482913, code: 482913"], ["482913 is your code", "482913 is your code"], ["Order 1234567, port 27017", "Order 1234567, port 27017"], ["unzip 12345 files", "unzip 12,345 files"]],
 };
+
+test("in Mono every sign keeps a place of its own, so dots and arrows never sit on the letters before them", () => {
+  const t = typist(buildFont(bases.mono, { parts: [] })), one = t.width("a");
+  for (const x of "... .. -> --> => ==> == === != !== >= <= -- --- <!-- <- <= ?? ??? || ||= |> <| {| |} ~~ ~> ~= := /= ### %% </> <> >>= .=".split(" ")) expect([x, t.width(`a${x}b`) / one]).toEqual([x, x.length + 2]);
+});
 
 describe.each(["sans", "mono"] as const)("%s", (kind) => {
   for (const [id, cases] of Object.entries(CASES)) test(id.endsWith(" ") ? `${id}leaves good writing alone` : `${id}, alone and with everything else on`, () => {
