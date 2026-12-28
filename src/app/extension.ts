@@ -81,7 +81,7 @@ export function extension(mix: Mix, fonts: Fonts, own: number, texts: { licence:
   const paths = Object.fromEntries(Object.entries(icons).map(([size, { path }]) => [size, path]));
   const files: Record<string, string | Uint8Array> = {
     "manifest.json": JSON.stringify({
-      manifest_version: 3, name: `${name} everywhere`, version: "0.4.3", key: SAME_FOR_ALL, minimum_chrome_version: "126", description: "Shows every website in a font that reacts to what it says. Click its icon to pick what it does, and how that looks.",
+      manifest_version: 3, name: `${name} everywhere`, version: "0.4.4", key: SAME_FOR_ALL, minimum_chrome_version: "126", description: "Shows every website in a font that reacts to what it says. Click its icon to pick what it does, and how that looks.",
       icons: paths, action: { default_popup: "popup.html", default_title: name, default_icon: paths },
       background: { service_worker: "background.js", type: "module" }, permissions: ["scripting", "storage", "webNavigation"], host_permissions: ["<all_urls>"],
       incognito: "not_allowed", // websites can tell which looks you picked, and that would connect a private window to the others

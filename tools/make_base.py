@@ -29,6 +29,7 @@ COVERS = {"key": 576, "phrase": 460}
 BLUR_LEVELS = 11   # a blur is this many see-through layers, widest first
 BLUR = 160         # how far it spreads, in font units: enough that short words can't be read
 DROP_FEATURES = {"aalt", "ss11"}
+DROP_IN_MONO = {"liga"} # Geist Mono joins "->", "..." and 67 more signs into shapes that are drawn two or three cells wide but take up one, so they would sit on the letters before them
 RESERVED = 1024    # lookup numbers kept free in front of Geist's own rules, for ours
 
 
@@ -133,7 +134,7 @@ def main(src, out):
     gsub = font["GSUB"].table
     for rec in gsub.ScriptList.ScriptRecord:
         for ls in [rec.Script.DefaultLangSys] + [l.LangSys for l in rec.Script.LangSysRecord]:
-            ls.FeatureIndex = [i for i in ls.FeatureIndex if gsub.FeatureList.FeatureRecord[i].FeatureTag not in DROP_FEATURES]
+            ls.FeatureIndex = [i for i in ls.FeatureIndex if gsub.FeatureList.FeatureRecord[i].FeatureTag not in DROP_FEATURES | (DROP_IN_MONO if mono else set())]
 
     chars, names = [], []
     for ch in ASCII + MORE:
